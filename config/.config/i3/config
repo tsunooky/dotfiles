@@ -16,6 +16,9 @@ exec_always --no-startup-id xrdb -merge ~/.Xresources
 # Change resolution depending on user screen
 exec_always --no-startup-id ~/.config/scripts/screenres.sh
 
+# Extend the desktop when a monitor is plugged in
+exec_always --no-startup-id ~/.config/scripts/hotplug.sh
+
 # Launch autotiling to have a better automatic window tiling
 exec_always --no-startup-id autotiling
 
@@ -28,6 +31,12 @@ exec_always --no-startup-id "killall -q polybar; ~/.config/scripts/launch_polyba
 # Locks the screen with i3lock after a certain time
 # Use loginctl lock-session to lock your screen
 exec --no-startup-id xss-lock --transfer-sleep-lock -- ~/.config/scripts/lock.sh
+
+# Warn when the battery is low
+exec_always --no-startup-id "killall -q battery.sh; ~/.config/scripts/battery.sh"
+
+# Tell GTK 4 apps to use dark mode
+exec --no-startup-id gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 
 # Launch NetworkManager
 exec --no-startup-id nm-applet

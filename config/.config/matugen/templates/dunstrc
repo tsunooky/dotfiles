@@ -33,9 +33,10 @@
     hide_duplicate_count = false
     show_indicators = no
     icon_position = left
-    min_icon_size = 0
+    min_icon_size = 22
     max_icon_size = 32
-    icon_path = /usr/share/icons/Paper/16x16/status/:/usr/share/icons/Paper/16x16/devices/:/usr/share/icons/Paper/16x16/apps/
+    icon_theme = "Papirus-Dark, Papirus"
+    enable_recursive_icon_lookup = true
     sticky_history = yes
     history_length = 20
     always_run_script = true

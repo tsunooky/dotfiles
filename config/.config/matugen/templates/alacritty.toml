@@ -32,10 +32,10 @@ background = '{{colors.primary.default.hex}}'
  
  
 [colors.normal]
-black = '{{colors.surface.default.hex}}'
+black = '{{colors.surface_container_highest.default.hex}}'
 red = '{{colors.error.default.hex}}' 
-green = '{{colors.primary.default.hex}}' 
-yellow = '{{colors.inverse_primary.default.hex}}' 
+green = '{{colors.green.default.hex}}' 
+yellow = '{{colors.yellow.default.hex}}' 
 blue = '{{colors.primary.default.hex}}' 
 magenta = '{{colors.tertiary.default.hex}}' 
 cyan = '{{colors.secondary.default.hex}}' 

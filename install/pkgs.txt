@@ -86,6 +86,8 @@ flameshot
 # Fonts & Themes
 fontconfig
 adw-gtk-theme
+qt5ct
+qt6ct
 papirus-icon-theme
 lsd
 starship

@@ -1,10 +1,7 @@
 # General parameters
-[config]
-reload_apps = true
-run_after = [["touch", "~/.config/alacritty/alacritty.toml"],]
-
-[config.reload_apps_list]
-gtk_theme = true
+[config.custom_colors]
+green = "#a6e3a1"
+yellow = "#f9e2af"
 
 # i3
 [templates.i3]
@@ -16,6 +13,7 @@ post_hook = 'i3 reload > /dev/null'
 [templates.i3lock]
 input_path = '~/.config/matugen/templates/lock.sh'
 output_path = '~/.config/scripts/lock.sh'
+post_hook = 'chmod +x ~/.config/scripts/lock.sh'
 
 # Polybar
 [templates.polybar]
