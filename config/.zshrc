@@ -22,9 +22,6 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
 export EDITOR=vim
 
-export PGDATA="$HOME/postgres_data"
-export PGHOST="/tmp"
-
 export PATH=$PATH:~/.local/bin/
 export PATH=$PATH:~/.cargo/bin/
 
@@ -102,9 +99,13 @@ alias gc='git commit -m'
 alias gp='git push'
 alias gpu='git pull'
 alias gl="git log --graph --abbrev-commit --decorate --format=format:'%C(bold green)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold yellow)(%ar)%C(reset)%C(auto)%d%C(reset)%n''          %C(white)%s%C(reset) %C(dim white)- %an%C(reset)' --all"
-alias gt='git tag -ma'
 alias gpt='git push --follow-tags'
 alias gd='git diff | bat -pp'
+
+# Create an annotated tag
+gt() {
+    git tag -a "$1" -m "$1"
+}
 
 # Go to the root of current git repository
 cdg() {
@@ -120,16 +121,17 @@ cdg() {
 
 # All in one git command
 gg() {
-    cdg
-    git add .
-    git commit -m "added features"
-    if [ $# -eq 1 ]; then
-        git tag -ma $1
-        git push --follow-tags
-    else
-        git push
-    fi
-    cd - > /dev/null
+    (
+        cdg && git add . || return 1
+        if ! git diff --cached --quiet || git rev-parse -q --verify MERGE_HEAD > /dev/null; then
+            git commit -m "added features" || return 1
+        fi
+        if [ $# -eq 1 ]; then
+            gt "$1" && git push --follow-tags
+        else
+            git push
+        fi
+    )
 }
 
 # ---------------------
@@ -149,25 +151,6 @@ alias makec="make && make check && make clean"
 alias gcw="gcc -std=c99 -pedantic -Werror -Wall -Wextra -Wvla"
 alias cf="clang-format -i"
 
-# SQL alias
-alias sqlsetup='~/.config/scripts/setup_sql.sh'
-alias sqlserv='postgres -k "$PGHOST"'
-alias sqlfix='sqlfluff fix --dialect postgres'
-sqlrun()
-{
-    if [ $# -ne 1 ]; then
-        echo 'usage: sqlrun <file>.sql'
-    elif [ ! -f $1 ]; then
-        echo "error : $1: file not found"
-    else
-        OUTPUT_FILE=/tmp/sqloutput.csv
-        echo "(empty)" > $OUTPUT_FILE
-        psql roger_roger -f $@ > $OUTPUT_FILE
-        bat -p $OUTPUT_FILE
-        rm $OUTPUT_FILE
-    fi
-}
-
 # -----------------
 # UTILITY FUNCTIONS
 # -----------------
@@ -179,40 +162,49 @@ mkcd() {
 
 # Smart archive extractor
 extract() {
+    local f rc=0
     for f in "$@"; do
-      if [ -f $f ] ; then
-        case $f in
-              *.rar)         unrar x $f     ;;
-              *.tar.bz2)     tar xvjf $f    ;;
-              *.tar.gz)      tar xvzf $f    ;;
-              *.bz2)         bunzip2 $f     ;;
-              *.gz)          gunzip $f      ;;
-              *.tar)         tar xvf $f     ;;
-              *.tbz2)        tar xvjf $f    ;;
-              *.zip)         unzip $f       ;;
-              *.Z)           uncompress $f  ;;
-              *)             echo "Don't know how to extract '$f'..."
-          esac
+        [[ $f == /* ]] || f=./$f
+        if [ -f "$f" ]; then
+            case $f in
+                *.tar.bz2|*.tbz2)  tar xjf "$f"        ;;
+                *.tar.gz|*.tgz)    tar xzf "$f"        ;;
+                *.tar.xz|*.txz)    tar xJf "$f"        ;;
+                *.tar.zst)         tar --zstd -xf "$f" ;;
+                *.tar)             tar xf "$f"         ;;
+                *.bz2)             bunzip2 -k "$f"     ;;
+                *.gz|*.Z)          gunzip -k "$f"      ;;
+                *.xz)              unxz -k "$f"        ;;
+                *.zst)             unzstd -k "$f"      ;;
+                *.zip)             unzip "$f"          ;;
+                *.7z)              7z x "$f"           ;;
+                *.rar)             unrar x "$f"        ;;
+                *)                 echo "Don't know how to extract '$f'..."; false ;;
+            esac || rc=1
         else
-          echo "'$f' is not a valid file!"
+            echo "'$f' is not a valid file!"
+            rc=1
         fi
     done
+    return $rc
 }
 
+# Extract every archive from Downloads here
 extpls() {
-    if [ -n "$ZSH_VERSION" ]; then
-        setopt local_options no_nomatch
-    fi
+    setopt local_options null_glob
+    local f base
 
-    mv ~/Downloads/*.{tar,bz2,gz,tbz2,zip,Z,rar,7z} . 2> /dev/null
-
-    for ext in tar bz2 gz tbz2 zip Z rar 7z; do
-        for file in *.$ext; do
-            if [ -f "$file" ]; then
-                extract "$file"
-                rm "$file"
+    for f in ~/Downloads/*.(tar|bz2|gz|tbz2|tgz|zip|Z|rar|7z|xz|txz|zst)(.); do
+        base=./${f:t}
+        if [[ ! $f -ef $base ]]; then
+            if [ -e "$base" ]; then
+                echo "'$base' already exists, skipped"
+                continue
             fi
-        done
+            mv "$f" "$base"
+        fi
+        # No stdin: declining an overwrite would count as a success
+        extract "$base" < /dev/null && rm "$base"
     done
 }
 

@@ -32,6 +32,13 @@ if [ -f /etc/ly/config.ini ]; then
     fi
 fi
 
+# Ly runs as root and executes commands read from this file: a user-writable
+# config would let any user process become root.
+if [ -f /etc/ly/config.ini ]; then
+    sudo chown root:root /etc/ly/config.ini
+    sudo chmod 644 /etc/ly/config.ini
+fi
+
 # 3. Enable Ly on TTY2
 echo "Enabling ly@tty2.service..."
 sudo systemctl enable ly@tty2.service

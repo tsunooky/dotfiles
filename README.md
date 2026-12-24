@@ -79,18 +79,10 @@ This configuration includes a suite of commands you can use inside the terminal 
 | `double` | Spawns a new terminal instance in current directory |
 | `copy <file(s)>` | Copy content of given files to clipboard  |
 | `extract <file(s)>` | Extract a file of any type (`.tar`, `.zip`, etc.) |
-| `extpls` | Moves all compressed files from Downloads, and extracts the content in current directory |
+| `extpls` | Moves all compressed files from Downloads, and extracts the content in current directory. An archive is deleted only if its extraction succeeded |
 | `cf <file(s)>` | Run `clang-format -i` on given files |
 | `makec` | runs `make && make check && make clean` (The holy trinity) |
 | `gcw` | `gcc` with all required EPITA flags (`-Werror -Wall -Wextra -Wvla`...) |
-
-### SQL Utilities
-| Command | Description |
-| :--- | :--- |
-| `sqlsetup` | Initialize the database (same location as `roger_roger.dump`) |
-| `sqlserv` | Start the SQL server |
-| `sqlrun <request>` | Execute a SQL request and show colored output |
-| `sqlfix <request>` | Format your SQL request using `sqlfluff` |
 
 ### Git Shortcuts
 | Alias | Command |
@@ -102,7 +94,7 @@ This configuration includes a suite of commands you can use inside the terminal 
 | `gc` | `git commit -m` |
 | `gp` | `git push` |
 | `gd` | `git diff` |
-| `gt` | `git tag -ma` |
+| `gt <tag>` | `git tag -a`, with the tag name as message |
 | `gpt` | `git push --follow-tags` |
 | `gl` | `git log` |
 | `gg <optional_tag>` | `git add .` at root, `git commit -m "added features"` and `git push`. The `optional_tag` will be pushed if precised |
