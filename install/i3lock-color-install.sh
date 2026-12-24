@@ -1,9 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
-if command -v yay &> /dev/null; then
+if pacman -Qq i3lock-color &> /dev/null; then
+    echo "i3lock-color is already installed."
+elif command -v yay &> /dev/null; then
     # Remove standard i3lock if installed: yay --noconfirm cannot resolve the conflict non-interactively
-    if pacman -Qq i3lock &>/dev/null && ! pacman -Qq i3lock-color &>/dev/null; then
+    if pacman -Qq i3lock &>/dev/null; then
         echo "Removing conflicting standard i3lock package..."
         sudo pacman -Rdd --noconfirm i3lock
     fi

@@ -255,10 +255,19 @@ alias tarpls='extpls'
 alias clip='copy'
 alias clipfiles='copyname'
 alias repo='cdg'
-alias update='sudo pacman -Syu'
 alias ff='fastfetch'
 alias clsw="rm -r ~/.cache/vim/swap"
 alias todo="~/.config/scripts/todo"
+
+# Updates pacman, AUR and flatpak packages, then cleans the package caches
+function update {
+    if (( $+commands[yay] )); then
+        yay -Syu && yay -Sc --aur --noconfirm
+    else
+        sudo pacman -Syu
+    fi && sudo paccache -rk1 && sudo paccache -ruk0
+    if (( $+commands[flatpak] )); then flatpak update; fi
+}
 
 # Config alias
 alias conf="~/.config/scripts/edit_config.sh"

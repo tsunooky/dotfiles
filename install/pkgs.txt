@@ -74,6 +74,7 @@ brightnessctl
 dunst
 libnotify
 feh
+matugen
 thunar
 thunar-volman
 tumbler

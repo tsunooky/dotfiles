@@ -139,7 +139,7 @@ setup_nvidia() {
     # until reboot). libxnvctrl is the nvidia-settings dependency: each branch
     # ships its own and they conflict, so it must go too.
     local -a installed other_branch
-    mapfile -t installed < <(pacman -Qq | grep -E '^((lib32-)?(opencl-)?nvidia|libxnvctrl)' | grep -vE '^linux-firmware-nvidia$' || true)
+    mapfile -t installed < <(pacman -Qq | grep -E '^((lib32-)?(opencl-)?nvidia(-(open|dkms|lts|utils|settings|beta|vulkan|full|[0-9]+xx).*)?|libxnvctrl.*)$' || true)
     other_branch=()
     local p
     for p in "${installed[@]}"; do

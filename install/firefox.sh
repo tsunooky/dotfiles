@@ -3,7 +3,9 @@ set -euo pipefail
 
 FAILED=false
 
-if command -v yay &> /dev/null; then
+if pacman -Qq python-pywalfox &> /dev/null; then
+    echo "python-pywalfox is already installed."
+elif command -v yay &> /dev/null; then
     yay -S --noconfirm --needed python-pywalfox || FAILED=true
 else
     echo "Error: yay is not installed."
@@ -43,6 +45,5 @@ if [ "$FAILED" = true ]; then
     echo "official Firefox Add-ons store to ensure it works correctly."
     echo "################################################################"
     echo ""
+    exit 1
 fi
-
-exit 0
