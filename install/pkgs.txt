@@ -58,6 +58,7 @@ playerctl
 networkmanager
 network-manager-applet
 wpa_supplicant
+iwd
 iw
 dialog
 blueman

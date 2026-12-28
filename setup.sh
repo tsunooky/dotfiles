@@ -311,6 +311,7 @@ run_scripts() {
 
     try_install_script "i3lock-color-install.sh" "Checking/Installing i3lock-color" long
     try_install_script "ly.sh" "Configuring ly"
+    try_install_script "wifi.sh" "Configuring Wi-Fi (iwd)"
     run_install_script "grub.sh" "Configuring grub"
     run_install_script "gpu.sh" "Configuring GPU drivers" long
     try_install_script "firefox.sh" "Configuring firefox"
@@ -318,7 +319,7 @@ run_scripts() {
     try_install_script "wallpapers.sh" "Downloading wallpapers"
 
     if [[ "${INSTALL_LAPTOP}" == "yes" ]]; then
-        try_install_script "laptop.sh" "Applying laptop optimizations (TLP, acpid)"
+        try_install_script "laptop.sh" "Applying laptop optimizations (TLP, acpid, touchpad)"
     fi
 }
 
