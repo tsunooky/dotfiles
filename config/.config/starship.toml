@@ -5,8 +5,6 @@ $git_branch\
 $git_commit\
 $git_state\
 $git_status\
-$kubernetes \
-$time \
 $battery \
 \n$character"""
 
@@ -18,21 +16,16 @@ error_symbol = '[](fg:bold red)'
 
 [directory]
 format = '[$path](fg:blue)'
-truncation_length = 3
 truncation_symbol = "…/"
 
 [git_branch]
-disabled = false
 symbol = ""
 format = '( | [$symbol](fg:blue) $branch)'
 [git_commit]
-disabled = false
-format = '( | [\($hash$tag\)](fg:white))'
+format = '( | [\($hash\)](fg:white))'
 [git_state]
-disabled = false
 format = '( | [\($state( $progress_current/$progress_total)\)](fg:white))'
 [git_status]
-disabled = false
 format = '([ ](fg:white)$conflicted$staged$modified$renamed$deleted$untracked$stashed$ahead_behind)'
 conflicted = "[ ](bold fg:red)[  ${count} ](fg:white)"
 staged = "[ $count ](fg:magenta)"
@@ -43,12 +36,7 @@ untracked = "[?${count} ](fg:white)"
 stashed = "[ ${count} ](fg:white)"
 ahead = "[ ${count} ](fg:red)"
 behind = "[ ${count} ](fg:cyan)"
-diverged = "[ ](bold fg:red)[ נּ ](fg:cyan)[ ${ahead_count} ](fg:red)[ ${behind_count} ](fg:cyan)"
-
-[time]
-disabled = true
-time_format = "%R" # Hour:Minute Format
-format = '| $time'
+diverged = "[ ](bold fg:red)[ 󰙁 ](fg:cyan)[ ${ahead_count} ](fg:red)[ ${behind_count} ](fg:cyan)"
 
 [battery]
 format = "[$symbol$percentage ]($style)"

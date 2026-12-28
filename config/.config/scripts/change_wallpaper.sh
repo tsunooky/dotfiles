@@ -11,7 +11,7 @@ fi
 
 i3 workspace 42 > /dev/null
 sleep 0.1
-echo "$1" > ~/.curbg
+realpath -s "$1" > ~/.curbg
 ~/.config/scripts/matugen-reload.sh "$1"
 feh --bg-fill "$1"
 sleep 0.5

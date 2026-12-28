@@ -3,9 +3,7 @@ vim.g.mapleader = " "
 
 -- Appearance
 vim.opt.number = true
-vim.opt.relativenumber = false
 vim.opt.cursorline = true
-vim.opt.cursorlineopt = "both"
 vim.opt.list = true
 vim.opt.listchars = { tab = " ", trail = " " }
 vim.opt.fillchars = { vert = "│", eob = " " }

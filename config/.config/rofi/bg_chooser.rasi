@@ -18,7 +18,7 @@ window {
 listview-split {
     orientation: horizontal;
     spacing: 0.4em;
-    children: [listview];
+    children: [listview, icon-current-entry];
 }
 
 wrap {
@@ -41,8 +41,6 @@ icon-ib {
 inputbar {
     spacing: 0.4em;
     padding: 0.4em;
-    border-radius: 0px;
-    border-color: @on-primary;
     background-color: @on-primary;
     children: [ icon-ib, entry ];
 }
@@ -89,35 +87,9 @@ element-text {
 
 element selected {
     background-color: @on-primary;
-    //background-image: linear-gradient(white/25%, white/10%);
-    border-color: @selected;
-    border: 3px;
-    border-radius: 0.4em;
 }
 
-@media ( enabled: env(PREVIEW, true)) {
-  icon-current-entry {
+icon-current-entry {
     expand:          true;
     size:            80%;
-  }
-  listview-split {
-    children: [listview, icon-current-entry];
-  }
-  listview {
-  columns: 4;
-  }
-
-}
-
-@media ( enabled: env(NO_IMAGE, false)) {
-    listview {
-        columns: 1;
-        spacing: 0.4em;
-    }
-    element {
-        children: [ element-text ];
-    }
-    element-text {
-        horizontal-align: 0.0;
-    }
 }

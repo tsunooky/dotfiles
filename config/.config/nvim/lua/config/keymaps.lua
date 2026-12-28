@@ -1,6 +1,6 @@
 -- File Operations
 vim.keymap.set("n", "<C-s>", "<cmd>w<CR>", { desc = "Save file" })
-vim.keymap.set("i", "<C-s>", "<Esc><cmd>w<CR>a", { desc = "Save file" })
+vim.keymap.set("i", "<C-s>", "<cmd>w<CR>", { desc = "Save file" })
 vim.keymap.set("n", "<C-q>", "<cmd>qa!<CR>", { desc = "Quit without saving" })
 vim.keymap.set("i", "<C-q>", "<Esc><cmd>qa!<CR>", { desc = "Quit without saving" })
 vim.keymap.set("n", "<C-x>", "<cmd>wq<CR>", { desc = "Save and quit" })

@@ -6,16 +6,6 @@ if command -v yay &> /dev/null; then
     exit 0
 fi
 
-if ! command -v git &> /dev/null; then
-    echo "Error: git is required to install yay."
-    exit 1
-fi
-
-if ! command -v makepkg &> /dev/null; then
-    echo "Error: makepkg is required to install yay."
-    exit 1
-fi
-
 TEMP_DIR=$(mktemp -d)
 echo "Building yay in $TEMP_DIR..."
 
@@ -31,13 +21,6 @@ cd "$TEMP_DIR/yay-bin"
 makepkg --noconfirm --nodeps
 sudo pacman -U --noconfirm --needed ./yay-bin-[0-9]*.pkg.tar.zst
 
-# Configure yay
-yay -Y --devel --save
-yay -Y --gendb
-
-mkdir -p ~/.config/yay
-if [ -f ~/.config/yay/config.json ]; then
-    sed -i 's/"sudoloop": false/"sudoloop": true/' ~/.config/yay/config.json
-fi
+yay -Y --sudoloop --devel --save
 
 echo "yay installed successfully."

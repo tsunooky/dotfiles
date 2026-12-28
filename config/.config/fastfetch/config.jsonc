@@ -13,8 +13,8 @@
     },
     "modules": [
         {
-            "type": "custom", // HardwareStart
-            "format": "┌─────────── \u001b[1mHardware Information\u001b[0m ───────────┐" // `\u001b` is `\033`, or `\e`
+            "type": "custom",
+            "format": "┌─────────── \u001b[1mHardware Information\u001b[0m ───────────┐"
         },
         {
             "type": "host",
@@ -43,7 +43,7 @@
             "folders": "/"
         },
         {
-            "type": "custom", // SoftwareStart
+            "type": "custom",
             "format": "├─────────── \u001b[1mSoftware Information\u001b[0m ───────────┤"
         },
         {
@@ -69,13 +69,14 @@
         },
         {
             "type": "custom",
-            "format": "|──────────────\u001b[1m Uptime / Age \u001b[0m────────────────|"
+            "format": "├──────────────\u001b[1m Uptime / Age \u001b[0m────────────────┤"
         },
         {
-            "type": "command",
+            "type": "disk",
             "key": "  OS Age ",
             "keyColor": "magenta",
-            "text": "birth_install=$(stat -c %W /); current=$(date +%s); time_progression=$((current - birth_install)); days_difference=$((time_progression / 86400)); echo $days_difference days"
+            "folders": "/",
+            "format": "{days} days"
         },
         {
             "type": "uptime",
@@ -83,7 +84,7 @@
             "keyColor": "magenta"
         },
         {
-            "type": "custom", // InformationEnd
+            "type": "custom",
             "format": "└────────────────────────────────────────────┘"
         },
         {

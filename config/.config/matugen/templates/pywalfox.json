@@ -1,11 +1,5 @@
 {
     "wallpaper": "{{image}}",
-    "alpha": "100",
-
-    "special": {
-        "background": "{{colors.background.default.hex | lighten: -5.0}}",
-        "foreground": "{{colors.on_background.default.hex}}"
-    },
     "colors": {
         "color0": "{{colors.background.default.hex}}",
         "color1": "{{colors.surface_variant.default.hex}}",

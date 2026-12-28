@@ -11,61 +11,20 @@ return {
   words = { enabled = true },
   
   -- UI & Interaction
-  dashboard = {
-    enabled = true,
-    sections = {
-    { section = "header" },
-    { section = "keys", gap = 1, padding = 1 },
-    { section = "startup" },
-    },
-  },
-  explorer = { 
-    enabled = true,
-    replace_netrw = true,
-  },
+  dashboard = { enabled = true },
+  explorer = { enabled = true },
   picker = { enabled = true },
-  notifier = {
-    enabled = true,
-    timeout = 3000,
-  },
+  notifier = { enabled = true },
   input = { enabled = true },
-  select = { enabled = true },
   
   -- Visual & Animations
-  indent = { 
-    enabled = true,
-    priority = 1,
-    char = "│",
-    only_scope = false, -- affiche toutes les barres d'indentation
-    only_current = false,
-    animate = {
-      enabled = true,
-      style = "out",
-      duration = { step = 20, total = 500 },
-      cursor = true,
-    },
-    scope = {
-      enabled = true, -- active le scope (comme mini.indentscope)
-      priority = 200,
-      char = "│",
-      underline = false,
-      only_current = false,
-    },
-  },
+  indent = { enabled = true },
   scroll = { 
     enabled = true,
     animate = {
     duration = { step = 5, total = 80 },
-    easing = "linear",
     },
-    spamming = 5,
   },
-  dim = { enabled = true },
-  animate = { enabled = true },
-  
-  -- Workspace
-  terminal = { enabled = true },
-  rename = { enabled = true },
   },
   keys = {
   -- File & Search

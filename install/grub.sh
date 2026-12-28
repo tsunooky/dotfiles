@@ -5,11 +5,7 @@ set -euo pipefail
 # --- 1. Environment Detection Functions ---
 is_uefi() { [ -d /sys/firmware/efi ]; }
 
-is_systemd_boot() {
-    command -v bootctl &>/dev/null && bootctl status 2>/dev/null | grep -q "bootloader-id: systemd-boot" && return 0
-    for dir in /boot /efi /boot/efi; do [ -f "$dir/loader/loader.conf" ] && return 0; done
-    return 1
-}
+is_systemd_boot() { sudo bootctl is-installed --quiet 2>/dev/null; }
 
 # The ESP is often mounted root-only (archinstall uses fmask=0177,dmask=0077):
 # a plain [ -d ] run as the regular user cannot see inside it, hence sudo test.
@@ -71,8 +67,6 @@ WINDOWS_FOUND=0
 # Process substitution keeps the loop in the main shell so WINDOWS_FOUND is
 # visible after the loop (a pipeline would run it in a subshell).
 while read -r dev fstype mnt; do
-    [ -z "$dev" ] && continue
-
     # Already mounted somewhere (e.g. shared ESP at /boot/efi): look there directly
     # instead of mounting the device a second time, which the kernel refuses.
     if [ -n "$mnt" ]; then
@@ -162,9 +156,6 @@ else
     fi
     sudo grub-install --target=i386-pc "$DISK"
 fi
-
-# Default configuration
-[ ! -f /etc/default/grub ] && { [ -f /usr/share/grub/default/grub ] && sudo cp /usr/share/grub/default/grub /etc/default/grub || sudo touch /etc/default/grub; }
 
 # Ensure settings are present and correct (idempotent)
 update_grub_config() {

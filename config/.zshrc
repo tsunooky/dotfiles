@@ -8,8 +8,8 @@
 # Enable advanced completion system
 autoload -Uz compinit && compinit
 
-# Enable colors
-autoload -U colors && colors
+# TAB colors
+eval "$(dircolors -b)"
 
 # Completion menu style
 zstyle ':completion:*' menu select
@@ -27,12 +27,6 @@ export PATH=$PATH:~/.cargo/bin/
 
 # Ensure unique paths (Zsh specific)
 typeset -U path
-export PATH
-
-# TAB colors
-if [ -x /usr/bin/dircolors ]; then
-    eval "$(dircolors -b)"
-fi
 
 # Use bat for colored man pages
 export MANPAGER="sh -c 'awk '\''{ gsub(/\x1B\[[0-9;]*m/, \"\", \$0); gsub(/.\x08/, \"\", \$0); print }'\'' | bat -p -lman'"
@@ -45,8 +39,7 @@ HISTFILE=~/.zsh_history
 HISTSIZE=10000
 SAVEHIST=20000
 
-# Share history and ignore duplicates
-setopt APPEND_HISTORY
+# Ignore duplicates
 setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_SPACE
 setopt HIST_REDUCE_BLANKS
@@ -60,7 +53,6 @@ bindkey -e
 bindkey "^[[H"  beginning-of-line      # Home
 bindkey "^[[F"  end-of-line            # End
 bindkey "^[[3~" delete-char            # Delete
-bindkey "^?"    backward-delete-char   # Backspace
 # Fix Ctrl + Arrows
 bindkey '^[[1;5C' forward-word         # Ctrl + Right
 bindkey '^[[1;5D' backward-word        # Ctrl + Left
@@ -227,7 +219,7 @@ copyname() {
 
 clipall() {
     find . -type d -name '.git' -prune -o -type f -print0 | while IFS= read -r -d '' file; do
-        if file "$file" | grep -q "text"; then
+        if file -b "$file" | grep -q "text"; then
             echo "[$file] :"
             cat "$file"
             echo ""
@@ -257,7 +249,6 @@ alias clipfiles='copyname'
 alias repo='cdg'
 alias ff='fastfetch'
 alias clsw="rm -r ~/.cache/vim/swap"
-alias todo="~/.config/scripts/todo"
 
 # Updates pacman, AUR and flatpak packages, then cleans the package caches
 function update {

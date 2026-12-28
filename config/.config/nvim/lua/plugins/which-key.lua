@@ -7,14 +7,10 @@ return {
   spec = {
     { "<leader>f", group = "find/file", icon = " " },
     { "<leader>g", group = "git", icon = " " },
-    { "<leader>u", group = "ui/toggle", icon = "󰙵 " },
     { "<leader>c", group = "code/config", icon = " " },
     { "<leader>b", group = "buffer", icon = "󰓩 " },
     { "<leader>s", group = "search/snacks", icon = " " },
     { "<leader>x", group = "diagnostics/trouble", icon = "󰒡 " },
-  },
-  win = {
-    border = "rounded",
   },
   layout = {
     spacing = 6,

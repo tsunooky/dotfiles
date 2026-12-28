@@ -1,16 +1,6 @@
--- Indentation
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "c", "cpp", "python" },
-  callback = function()
-  vim.opt_local.shiftwidth = 4
-  vim.opt_local.tabstop = 4
-  vim.opt_local.softtabstop = 4
-  end,
-})
-
 -- Smart Color Column (Dynamic)
 local function update_smart_column()
-  local ignored = { "help", "text", "markdown", "snacks_dashboard", "dashboard", "lazy", "mason", "notify", "toggleterm" }
+  local ignored = { "help", "text", "markdown", "snacks_dashboard", "lazy", "mason" }
   if vim.tbl_contains(ignored, vim.bo.filetype) or vim.bo.buftype == "terminal" then
     vim.opt_local.colorcolumn = ""
     return
@@ -32,6 +22,5 @@ local function update_smart_column()
 end
 
 vim.api.nvim_create_autocmd({ "FileType", "BufEnter", "TextChanged", "TextChangedI" }, {
-  pattern = "*",
   callback = update_smart_column,
 })

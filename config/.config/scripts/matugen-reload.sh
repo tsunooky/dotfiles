@@ -10,10 +10,4 @@ if [ -z "$IMAGE" ] || [ ! -f "$IMAGE" ]; then
     exit 1
 fi
 
-VERSION=$(matugen --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | cut -d. -f1)
-
-if [ "${VERSION:-0}" -ge 4 ]; then
-    matugen image "$IMAGE" --old-json-output --source-color-index 0
-else
-    matugen image "$IMAGE"
-fi
+matugen image "$IMAGE" --source-color-index 0

@@ -5,9 +5,6 @@ CONFIG_LIST="$HOME/.config/scripts/config.list"
 DELIM="::"
 
 show_menu() {
-    mkdir -p "$(dirname "$CONFIG_LIST")"
-    touch "$CONFIG_LIST"
-
     options=$(awk -F "$DELIM" '{print $1}' "$CONFIG_LIST" | sort)
 
     if [[ -z "$options" ]]; then
@@ -27,8 +24,6 @@ show_menu() {
         else
             rofi -e "Error: Path not found for '$choice'."
         fi
-    else
-        echo "Operation cancelled."
     fi
 }
 
@@ -63,4 +58,3 @@ case "$1" in
         show_menu
         ;;
 esac
-

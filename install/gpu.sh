@@ -25,8 +25,6 @@
 
 set -euo pipefail
 
-YAY_OPTS=(--needed --noconfirm --answerdiff None --answerclean None)
-
 # --- 1. Detection ---
 GPUS=$(lspci -d ::03xx || true)
 
@@ -55,13 +53,8 @@ fi
 echo "Display controllers:"
 echo "$GPUS" | sed 's/^/  /'
 
-if [ "${#MESA_PKGS[@]}" -gt 0 ]; then
-    mapfile -t MESA_PKGS < <(printf '%s\n' "${MESA_PKGS[@]}" | sort -u)
-    echo "Installing ${MESA_PKGS[*]}..."
-    sudo pacman -S --needed --noconfirm "${MESA_PKGS[@]}"
-    # mesa is otherwise only pulled in as a dependency of libglvnd
-    sudo pacman -D --asexplicit mesa > /dev/null
-fi
+# mesa is otherwise only pulled in as a dependency of libglvnd
+[ "${#MESA_PKGS[@]}" -eq 0 ] || sudo pacman -D --asexplicit mesa > /dev/null
 
 # --- 3. NVIDIA ---
 setup_nvidia() {
@@ -74,15 +67,24 @@ setup_nvidia() {
         GB*|AD*|GA*|TU*) branch="open" ;;
         GV*|GP*|GM*)     branch="580xx" ;;
         GK*)             branch="470xx" ;;
-        GF*|GT*|G*)
+        G*)
             echo "Fermi or older GPU ($codename): no longer packaged on Arch, keeping the nouveau driver."
             return 0 ;;
         *)
-            # Unknown codename: most likely hardware newer than the pci.ids database.
+            # Not in this list: older than G80 or an old chipset (NV44, C51, MCP79...),
+            # or newer than the pci.ids database. Turing starts at device ID 1e00.
+            if [[ "$(lspci -nd 10de::03xx)" =~ 10de:([0-9a-f]{4}) ]] && (( 16#${BASH_REMATCH[1]} < 16#1e00 )); then
+                echo "Old GPU: no longer packaged on Arch, keeping the nouveau driver."
+                return 0
+            fi
             echo "Unknown GPU codename, assuming a recent GPU (open kernel modules)."
             branch="open" ;;
     esac
     echo "Driver branch: $branch (codename: ${codename:-unknown})"
+    if [ "$branch" != "open" ] && ! command -v yay &>/dev/null; then
+        echo "Error: yay is required to install the $branch driver from the AUR."
+        return 1
+    fi
 
     # Package selection
     local -a kernels headers repo_pkgs aur_pkgs
@@ -97,16 +99,17 @@ setup_nvidia() {
     repo_pkgs=()
     aur_pkgs=()
     if [ "$branch" = "open" ]; then
-        # Prebuilt modules exist for linux and linux-lts; anything else needs dkms.
+        # Prebuilt modules exist for linux and linux-lts; anything else needs dkms,
+        # which serves every kernel and conflicts with the prebuilt ones.
         for k in "${kernels[@]}"; do
             case "$k" in
                 linux)     repo_pkgs+=("nvidia-open") ;;
                 linux-lts) repo_pkgs+=("nvidia-open-lts") ;;
-                *)         repo_pkgs+=("nvidia-open-dkms") ;;
+                *)         repo_pkgs=("nvidia-open-dkms"); break ;;
             esac
         done
+        branch_re="^((lib32-)?(opencl-nvidia|nvidia-utils|nvidia-settings)|libxnvctrl|$(IFS='|'; echo "${repo_pkgs[*]}"))$"
         repo_pkgs+=("nvidia-utils" "lib32-nvidia-utils" "nvidia-settings")
-        branch_re='^((lib32-)?(opencl-)?nvidia(-open(-lts|-dkms)?|-utils|-settings)?|libxnvctrl)$'
     else
         aur_pkgs=("nvidia-${branch}-utils" "nvidia-${branch}-dkms" "lib32-nvidia-${branch}-utils" "nvidia-${branch}-settings")
         branch_re="^((lib32-)?(opencl-)?nvidia-${branch}|libxnvctrl-${branch})"
@@ -116,16 +119,6 @@ setup_nvidia() {
     # the initramfs with the final configuration.
     local config_changed=0
 
-    # DRM kernel mode setting. Default since driver 560 and patched in by the
-    # AUR legacy packages, but harmless to force. Set through modprobe.d so it
-    # applies whatever the boot loader (GRUB, systemd-boot, UKI).
-    local modprobe_conf="/etc/modprobe.d/nvidia.conf"
-    if [ ! -f "$modprobe_conf" ] || ! grep -q "modeset=1" "$modprobe_conf"; then
-        echo "Enabling DRM kernel mode setting in $modprobe_conf..."
-        echo "options nvidia_drm modeset=1" | sudo tee "$modprobe_conf" > /dev/null
-        config_changed=1
-    fi
-
     # Early KMS: load the driver from the initramfs so it is up before the
     # display manager. Note: this breaks hibernation (video memory preservation).
     if [ -f /etc/mkinitcpio.conf ] && ! grep -q "^MODULES=(.*nvidia_drm" /etc/mkinitcpio.conf; then
@@ -134,7 +127,7 @@ setup_nvidia() {
         config_changed=1
     fi
 
-    # Remove packages from another branch: pacman/yay cannot resolve the
+    # Remove packages from another branch or module type: pacman/yay cannot resolve the
     # resulting conflicts non-interactively (the loaded module keeps working
     # until reboot). libxnvctrl is the nvidia-settings dependency: each branch
     # ships its own and they conflict, so it must go too.
@@ -165,12 +158,8 @@ setup_nvidia() {
         sudo pacman -S --needed --noconfirm "${repo_pkgs[@]}"
     fi
     if [ "${#aur_pkgs[@]}" -gt 0 ]; then
-        if ! command -v yay &>/dev/null; then
-            echo "Error: yay is required to install ${aur_pkgs[*]} from the AUR."
-            return 1
-        fi
         echo "Installing ${aur_pkgs[*]} from the AUR (DKMS build, this takes a few minutes per kernel)..."
-        yay -S "${YAY_OPTS[@]}" "${aur_pkgs[@]}"
+        yay -S --needed --noconfirm --answerdiff None --answerclean None "${aur_pkgs[@]}"
     fi
 
     # Rebuild the initramfs only if needed: when a driver package was

@@ -1,9 +1,5 @@
 # Base Development Tools
 base-devel
-glibc
-gcc
-make
-autoconf
 autoconf-archive
 git
 git-lfs
@@ -17,20 +13,12 @@ vim
 neovim
 tree-sitter-cli
 npm
-fuse3
-os-prober
 ntfs-3g
-curl
 wget
-sed
-grep
-awk
 ripgrep
-tar
 unzip
 unrar
-gzip
-p7zip
+7zip
 bash-completion
 clang
 gdb
@@ -44,7 +32,6 @@ xorg-xrandr
 xorg-xauth
 
 # Audio System (Pipewire)
-pipewire
 pipewire-alsa
 pipewire-pulse
 wireplumber
@@ -56,10 +43,8 @@ playerctl
 # Network Management
 networkmanager
 network-manager-applet
-wpa_supplicant
 iwd
 iw
-dialog
 blueman
 
 # i3 Window Manager & Compositor
@@ -74,7 +59,6 @@ rofi
 # Desktop Utilities
 brightnessctl
 dunst
-libnotify
 feh
 matugen
 thunar
@@ -82,11 +66,9 @@ thunar-volman
 tumbler
 gvfs
 gvfs-mtp
-acpi
 flameshot
 
 # Fonts & Themes
-fontconfig
 adw-gtk-theme
 qt5ct
 qt6ct

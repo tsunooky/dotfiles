@@ -9,7 +9,6 @@ set -Eeuo pipefail
 
 LOGFILE="/var/log/dotfiles-install.log"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TEMP_PKGS="/tmp/dotfiles-installed-pkgs.txt"
 INSTALL_LAPTOP="no"   # set by configure_hardware
 DETECTED_DPI="96"     # set by configure_hardware
 FAILED_STEPS=()       # optional steps that failed, listed at the end
@@ -35,7 +34,7 @@ log() {
     # To logfile: add timestamp and strip colors for readability
     local timestamp
     timestamp=$(date '+%Y-%m-%d %H:%M:%S')
-    echo -e "[$timestamp] $msg" | sed 's/\x1b\[[0-9;]*m//g' >> "${LOGFILE}" 2>/dev/null || true
+    echo -e "[$timestamp] $msg" | sed 's/\x1b\[[0-9;]*m//g' >> "${LOGFILE}" || true
 }
 
 log_main_title() {
@@ -56,14 +55,6 @@ cleanup_on_error() {
     log "${RED}  Error in line ${line_number}: '${command}' (Exit code: ${exit_code})${NC}"
     log "${RED}  Full logs available at: ${LOGFILE}${NC}"
     log "${RED}${SEP_MAIN}${NC}"
-
-    if [ -f "${TEMP_PKGS}" ]; then
-        local pkgs
-        pkgs=$(cat "${TEMP_PKGS}")
-        if [ -n "$pkgs" ]; then
-            log "${YELLOW}  Packages installed in this session: ${pkgs}${NC}"
-        fi
-    fi
     exit "${exit_code}"
 }
 
@@ -107,17 +98,13 @@ show_banner() {
 configure_hardware() {
     log_main_title "Hardware Detection"
 
-    local install_laptop="no"
     if ls /sys/class/power_supply/BAT* 1> /dev/null 2>&1; then
-        install_laptop="yes"
+        INSTALL_LAPTOP="yes"
         log "${GREEN}✓ Laptop detected (Battery found)${NC}"
     else
         log "${CYAN}• Desktop detected (No battery)${NC}"
     fi
 
-    INSTALL_LAPTOP="${install_laptop}"
-
-    local detected_dpi="96"
     local current_res=""
 
     # Inside X (update run from i3): ask xrandr for the active mode
@@ -142,17 +129,14 @@ configure_hardware() {
         # Ultrawide: same DPI as the 16:9 screen of the same height
         if [ $((height * 16 / 9)) -lt "$width" ]; then width=$((height * 16 / 9)); fi
 
-        if [ "$width" -ge 3000 ]; then detected_dpi="192"; # 4K or high-res
-        elif [ "$width" -ge 2500 ]; then detected_dpi="132"; # QHD
-        elif [ "$width" -ge 2100 ]; then detected_dpi="120"; # 2K
-        else detected_dpi="96"; fi # FHD (1920) or lower
+        if [ "$width" -ge 3000 ]; then DETECTED_DPI="192"; # 4K or high-res
+        elif [ "$width" -ge 2500 ]; then DETECTED_DPI="132"; # QHD
+        elif [ "$width" -ge 2100 ]; then DETECTED_DPI="120"; fi # 2K
 
-        log "${GREEN}✓ Resolution: ${current_res} -> DPI set to ${detected_dpi}${NC}"
+        log "${GREEN}✓ Resolution: ${current_res} -> DPI set to ${DETECTED_DPI}${NC}"
     else
         log "${YELLOW}⚠ No connected display found, defaulting to 96 DPI${NC}"
     fi
-
-    DETECTED_DPI="${detected_dpi}"
 }
 
 # ============================================================================
@@ -164,8 +148,8 @@ initial_setup() {
     log "${CYAN}• Configuring Pacman (Candy, Parallel Downloads & multilib)...${NC}"
     sudo sed -i '/ILoveCandy/d' /etc/pacman.conf
     sudo sed -i '/^\[options\]/a ILoveCandy' /etc/pacman.conf
-    sudo sed -i 's/^#ParallelDownloads/ParallelDownloads/' /etc/pacman.conf
-    sudo sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' /etc/pacman.conf
+    # Not when [multilib] is already active elsewhere in the file: yay refuses duplicates
+    grep -q '^\[multilib\]' /etc/pacman.conf || sudo sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' /etc/pacman.conf
 
     log "${CYAN}• Updating system...${NC}"
     if sudo pacman -Syu --noconfirm 2>&1 | tee -a "${LOGFILE}"; then
@@ -176,29 +160,28 @@ initial_setup() {
     fi
 
     log "${CYAN}• Enabling rfkill-unblock service...${NC}"
-    if sudo systemctl enable rfkill-unblock@all 2>/dev/null; then
-        log "${GREEN}✓ rfkill-unblock@all enabled${NC}"
-    else
-        log "${YELLOW}⚠ Failed to enable rfkill-unblock@all (service may not exist)${NC}"
-    fi
+    sudo systemctl enable rfkill-unblock@all >> "${LOGFILE}" 2>&1 || true
 
     # makepkg defaults to a single job: AUR builds (i3lock-color...) use every core
     log "${CYAN}• Configuring makepkg (parallel builds, no debug packages)...${NC}"
-    sudo mkdir -p /etc/makepkg.conf.d
     printf '%s\n' 'MAKEFLAGS="-j$(nproc)"' 'OPTIONS+=(!debug)' | sudo tee /etc/makepkg.conf.d/parallel.conf > /dev/null
 }
 
 # One transaction for everything: pacman runs its hooks only once
 install_packages() {
     log_main_title "Installing Packages"
-    local pkgs missing
+    local pkgs missing conflicts
     mapfile -t pkgs < <(grep -Ev '^(#|$)' "${SCRIPT_DIR}/install/pkgs.txt")
     [ "${INSTALL_LAPTOP}" = "yes" ] && pkgs+=(tlp tlp-rdw)
     pkgs+=($(bash "${SCRIPT_DIR}/install/gpu.sh" --list))
 
-    # matugen moved from the AUR to the official repos: both packages conflict
-    if pacman -Qq matugen-bin &>/dev/null; then
-        sudo pacman -Rdd --noconfirm matugen-bin >> "${LOGFILE}" 2>&1
+    # Replaced by our packages (matugen, pipewire-pulse, tlp): a conflict would stop pacman
+    conflicts=(matugen-bin pulseaudio{,-bluetooth,-equalizer,-equalizer-ladspa,-jack,-lirc,-rtp,-zeroconf})
+    [ "${INSTALL_LAPTOP}" = "yes" ] && conflicts+=(tuned tuned-ppd)
+    mapfile -t conflicts < <(pacman -Qq "${conflicts[@]}" 2>/dev/null || true)
+    if [ "${#conflicts[@]}" -gt 0 ]; then
+        log "${YELLOW}• Removing conflicting package(s): ${conflicts[*]}${NC}"
+        sudo pacman -Rdd --noconfirm "${conflicts[@]}" >> "${LOGFILE}" 2>&1
     fi
 
     mapfile -t missing < <(pacman -T "${pkgs[@]}" || true)
@@ -208,42 +191,32 @@ install_packages() {
     fi
     log "${CYAN}• Installing ${#missing[@]} package(s): ${missing[*]}${NC}"
     sudo pacman -S --noconfirm --needed "${missing[@]}" 2>&1 | tee -a "${LOGFILE}"
-    printf '%s\n' "${missing[@]}" >> "${TEMP_PKGS}"
     log "${GREEN}✓ Packages installed${NC}"
 }
 
-# run_install_script <script> <label> [long]
-# Runs install/<script> with its output in the log file. "long" adds a hint so
-# a multi-minute step (DKMS build, AUR compilation) does not look frozen.
-run_install_script() {
+# try_install_script <script> <label> [long]
+# Runs install/<script> with its output in the log file. A failure is listed at the
+# end instead of stopping the installation. "long" adds a hint so a multi-minute
+# step (DKMS build, AUR compilation) does not look frozen.
+try_install_script() {
     local script="$1" label="$2" long="${3:-}"
-    if [ ! -f "${SCRIPT_DIR}/install/${script}" ]; then
-        log "${YELLOW}⚠ install/${script} not found, skipping ${label}${NC}"
-        return 0
-    fi
     if [ -n "$long" ]; then
         log "${CYAN}• ${label}... (can take several minutes: tail -f ${LOGFILE})${NC}"
     else
         log "${CYAN}• ${label}...${NC}"
     fi
-    bash "${SCRIPT_DIR}/install/${script}" >> "${LOGFILE}" 2>&1 || { log "${RED}✗ ${label} failed${NC}"; return 1; }
-    log "${GREEN}✓ ${label} done${NC}"
-}
-
-# Optional step: a failure is listed at the end instead of stopping the installation
-try_install_script() {
-    run_install_script "$@" || FAILED_STEPS+=("$2")
+    if bash "${SCRIPT_DIR}/install/${script}" >> "${LOGFILE}" 2>&1; then
+        log "${GREEN}✓ ${label} done${NC}"
+    else
+        log "${RED}✗ ${label} failed${NC}"
+        FAILED_STEPS+=("$label")
+    fi
 }
 
 run_scripts() {
     log_main_title "Additional Components"
 
-    if command -v yay &>/dev/null; then
-        log "${CYAN}• yay already installed, skipping.${NC}"
-    else
-        try_install_script "yay-install.sh" "Installing yay (AUR helper)"
-    fi
-
+    try_install_script "yay-install.sh" "Installing yay (AUR helper)"
     try_install_script "i3lock-color-install.sh" "Checking/Installing i3lock-color" long
     try_install_script "ly.sh" "Configuring ly"
     try_install_script "wifi.sh" "Configuring Wi-Fi (iwd)"
@@ -266,7 +239,7 @@ run_boot_scripts() {
 # Copies config/ to ~, except the files edited since the last installation: they
 # are kept, or shown with a question when the new version changes them too.
 install_configs() {
-    local ref="$HOME/.local/state/dotfiles/config" f base answer   # last installed version
+    local ref="$HOME/.local/state/dotfiles/config" d f base answer   # last installed version
     local new="$ref.new" tmp="$ref.tmp"
     rm -rf "$new" "$tmp"
     mkdir -p "$new"
@@ -280,6 +253,10 @@ Xft.hinting: 1
 Xft.antialias: 1
 Xft.rgba: rgb" > "$new/.Xresources"
     cp -a "$new" "$tmp"
+    # cp -a also copies folder modes: keep those of the existing folders (~ is often 700)
+    while IFS= read -r -d '' d; do
+        if [ -d ~/"$d" ]; then chmod --reference="$HOME/$d" "$tmp/$d"; fi
+    done < <(find "$tmp" -type d -printf '%P\0')
 
     # Our own first-run line is not a user edit (finalize adds it back if needed)
     sed -i '/exec.*autostart_once\.sh/d' ~/.config/i3/config 2>/dev/null || true
@@ -320,20 +297,29 @@ Xft.rgba: rgb" > "$new/.Xresources"
 finalize() {
     log_main_title "Finalizing Setup"
 
-    local is_update=false
-    if [ -f "$HOME/.curbg" ]; then
-        is_update=true
-    fi
-
     log "${CYAN}• Copying configuration files...${NC}"
     install_configs
     log "${GREEN}✓ Configuration files copied${NC}"
+
+    # Only Downloads: no xdg-user-dirs, which would also create Music, Documents...
+    mkdir -p ~/Downloads
+
+    log "${CYAN}• Enabling system services...${NC}"
+    if sudo systemctl enable NetworkManager >> "${LOGFILE}" 2>&1 && sudo systemctl enable --now bluetooth.service >> "${LOGFILE}" 2>&1; then
+        log "${GREEN}✓ Services enabled (Network, Bluetooth, Audio)${NC}"
+    else
+        FAILED_STEPS+=("Enabling NetworkManager and Bluetooth")
+    fi
+    # Weekly pacman cache cleanup, keeping one version of each package
+    sudo mkdir -p /etc/systemd/system/paccache.service.d \
+        && printf '[Service]\nExecStart=\nExecStart=/usr/bin/paccache -rk1\n' | sudo tee /etc/systemd/system/paccache.service.d/keep.conf > /dev/null \
+        && sudo systemctl enable --now paccache.timer 2>/dev/null || FAILED_STEPS+=("Pacman cache cleanup")
 
     # dunstrc, flameshot.ini, lock.sh and every colors.* file are generated by
     # matugen from ~/.config/matugen/templates: render them now from the current
     # wallpaper so template changes apply immediately. On a fresh install this
     # is done by autostart_once.sh at the first i3 start.
-    if [ -f "$HOME/.curbg" ] && command -v matugen >/dev/null 2>&1; then
+    if [ -f "$HOME/.curbg" ]; then
         log "${CYAN}• Rendering matugen templates from the current wallpaper...${NC}"
         if ~/.config/scripts/matugen-reload.sh >> "${LOGFILE}" 2>&1; then
             log "${GREEN}✓ Templates rendered${NC}"
@@ -341,23 +327,7 @@ finalize() {
             log "${YELLOW}⚠ matugen failed, run 'bg <image>' after reboot (see ${LOGFILE})${NC}"
             FAILED_STEPS+=("Rendering matugen templates")
         fi
-    fi
-
-    # Only Downloads: no xdg-user-dirs, which would also create Music, Documents...
-    mkdir -p ~/Downloads
-
-    log "${CYAN}• Enabling system services...${NC}"
-    sudo systemctl enable NetworkManager 2>/dev/null || true
-    sudo systemctl enable --now bluetooth.service 2>/dev/null || true
-    # Already enabled by the package presets on Arch; harmless, kept for other setups
-    systemctl --user enable pipewire-pulse wireplumber 2>/dev/null || true
-    # Weekly pacman cache cleanup, keeping one version of each package
-    sudo mkdir -p /etc/systemd/system/paccache.service.d \
-        && printf '[Service]\nExecStart=\nExecStart=/usr/bin/paccache -rk1\n' | sudo tee /etc/systemd/system/paccache.service.d/keep.conf > /dev/null \
-        && sudo systemctl enable --now paccache.timer 2>/dev/null || FAILED_STEPS+=("Pacman cache cleanup")
-    log "${GREEN}✓ Services enabled (Network, Bluetooth, Audio)${NC}"
-
-    if [ "$is_update" = "false" ]; then
+    else
         log "${CYAN}• Creating first-run wallpaper setup...${NC}"
         cat > ~/.config/i3/autostart_once.sh << 'EOF'
 #!/bin/bash
@@ -365,17 +335,12 @@ finalize() {
 sed -i '/exec.*autostart_once\.sh/d' ~/.config/i3/config
 rm -f ~/.config/i3/autostart_once.sh
 i3-msg restart
-pywalfox update
 EOF
         chmod +x ~/.config/i3/autostart_once.sh
-        grep -q 'autostart_once\.sh' ~/.config/i3/config \
-            || echo "exec_always --no-startup-id ~/.config/i3/autostart_once.sh" >> ~/.config/i3/config
+        echo "exec_always --no-startup-id ~/.config/i3/autostart_once.sh" >> ~/.config/i3/config
         log "${GREEN}✓ First-run setup configured${NC}"
-    else
-        log "${CYAN}• Update detected, skipping first-run wallpaper setup.${NC}"
     fi
 
-    # Needs ~/.vimrc, so it must run after the configuration files are copied
     try_install_script "vim-install.sh" "Installing Vim plugins"
 }
 
@@ -393,8 +358,7 @@ main() {
 
     start_sudo_keepalive
     # Owned by the user so that log() and the sub-scripts can append to it directly
-    sudo touch "${LOGFILE}" && sudo chown "$(id -un)" "${LOGFILE}" && sudo chmod 644 "${LOGFILE}"
-    > "${TEMP_PKGS}"
+    sudo touch "${LOGFILE}" && sudo chown "$(id -un)" "${LOGFILE}"
 
     initial_setup
     configure_hardware
@@ -402,8 +366,6 @@ main() {
     run_scripts
     finalize
     run_boot_scripts
-
-    rm -f "${TEMP_PKGS}"
 
     echo ""
     log "${GREEN}${SEP_MAIN}${NC}"

@@ -18,7 +18,7 @@ case "$1" in
         send_notif
         ;;
     down)
-        brightnessctl s $STEP%-
+        brightnessctl -n$(($(brightnessctl m) / 100 + 1)) s $STEP%-
         send_notif
         ;;
     *)

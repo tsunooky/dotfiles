@@ -1,12 +1,10 @@
-#!/bin/sh
+#!/bin/bash
+# Opens the notebook, or focuses it when it is already open
 
-if [ -f "$HOME/.note.lock" ] && (kill -s 0 $(cat ~/.note.lock));  then
+exec 9> "${XDG_RUNTIME_DIR:-/tmp}/note.lock"
+if ! flock -n 9; then
     i3-msg '[title="notebook"] focus'
     exit 0
 fi
-touch ~/.note.lock
-echo $PPID > ~/.note.lock
 echo -ne "\033]0;notebook\007"
-vim ~/.note.txt +startinsert
-rm ~/.note.lock
-
+vim ~/.note.txt +startinsert 9>&-

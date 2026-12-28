@@ -2,7 +2,6 @@
 
 WallDir=${1:-~/.wallpapers/}
 
-PREVIEW=true \
 rofi -no-config -theme ~/.config/rofi/bg_chooser.rasi \
     -show filebrowser -filebrowser-command ~/.config/scripts/change_wallpaper.sh \
     -filebrowser-directory "$WallDir" \

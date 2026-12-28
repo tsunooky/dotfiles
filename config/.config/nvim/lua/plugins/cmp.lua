@@ -17,6 +17,10 @@ return {
     vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#7aa2f7", bg = "NONE", bold = true })
     vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#7aa2f7", bg = "NONE", bold = true })
 
+    local window = {
+      border = "rounded",
+      winhighlight = "Normal:Normal,FloatBorder:FloatBorder,CursorLine:PmenuSel,Search:None",
+    }
     cmp.setup({
       snippet = {
         expand = function(args)
@@ -24,14 +28,8 @@ return {
         end,
       },
       window = {
-        completion = {
-          border = "rounded",
-          winhighlight = "Normal:Normal,FloatBorder:FloatBorder,CursorLine:PmenuSel,Search:None",
-        },
-        documentation = {
-          border = "rounded",
-          winhighlight = "Normal:Normal,FloatBorder:FloatBorder,CursorLine:PmenuSel,Search:None",
-        },
+        completion = window,
+        documentation = window,
       },
       formatting = {
         fields = { "abbr", "kind" },

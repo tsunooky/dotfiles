@@ -6,7 +6,6 @@ This setup includes terminal autocompletion, a modern polybar, custom Vim bindin
 
 ## 📦 Installation
 
-### 💠 Installation
 **WARNING:** Theses dotfiles are meant to be installed on a brand new Arch minimal install. This will override ALL your configuration files.
 
 Run the following command in your terminal to install everything automatically:
@@ -114,7 +113,7 @@ This configuration includes a suite of commands you can use inside the terminal 
 | `Ctrl` + `u` | **Undo** |
 | `Ctrl` + `y` | **Redo** |
 | `Ctrl` + `c` | Copy (Visual Mode) |
-| `Ctrl` + `v` | Paste (Insert/Normal Mode) |
+| `Ctrl` + `v` | Paste (Insert/Visual Mode) |
 | `Ctrl` + `t` | Toggle File Explorer (**NERDTree**) |
 |`+` | Open New Tab |
 | `<` / `>` | Previous / Next Tab |
