@@ -16,6 +16,8 @@ man-db
 nano
 vim
 neovim
+tree-sitter-cli
+npm
 fuse3
 os-prober
 ntfs-3g

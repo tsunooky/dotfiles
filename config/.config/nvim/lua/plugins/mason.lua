@@ -1,7 +1,9 @@
 -- LSP Manager
 return {
-  "williamboman/mason.nvim",
-  config = function()
-    require("mason").setup()
-  end,
+  "williamboman/mason-lspconfig.nvim",
+  dependencies = { { "williamboman/mason.nvim", opts = {} } },
+  opts = {
+    ensure_installed = { "bashls", "neocmake" },
+    automatic_enable = false,
+  },
 }

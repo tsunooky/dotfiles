@@ -31,8 +31,8 @@ return {
         if vim.lsp.inlay_hint then
           vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
         end
-        vim.keymap.set("n", "gD", vim.lsp.buf.definition, opts)
-        vim.keymap.set("n", "gd", vim.lsp.buf.declaration, opts)
+        vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+        vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
         vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
         vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
       end,
@@ -54,7 +54,7 @@ return {
 
     -- Setup basic servers
     setup("bashls")
-    setup("cmake")
+    setup("neocmake")
 
     -- Setup Clangd with custom options
     setup("clangd", {
@@ -63,7 +63,6 @@ return {
         "clangd",
         "--background-index",
         "--clang-tidy",
-        "--clang-tidy-checks=*",
         "--header-insertion=iwyu",
         "--completion-style=detailed",
         "--function-arg-placeholders",

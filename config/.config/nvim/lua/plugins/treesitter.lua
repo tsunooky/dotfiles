@@ -1,14 +1,12 @@
 -- Treesitter
 return {
   "nvim-treesitter/nvim-treesitter",
-  event = { "BufReadPost", "BufNewFile" },
+  lazy = false,
   build = ":TSUpdate",
-  opts = {
-    ensure_installed = { "c", "cpp", "lua", "vim", "vimdoc", "cmake" },
-    highlight = { enable = true },
-    indent = { enable = true },
-  },
-  config = function(_, opts)
-    require("nvim-treesitter").setup(opts)
+  config = function()
+    require("nvim-treesitter").install({ "bash", "c", "cmake", "cpp", "lua", "python", "vim", "vimdoc" })
+    vim.api.nvim_create_autocmd("FileType", {
+      callback = function() pcall(vim.treesitter.start) end,
+    })
   end,
 }
