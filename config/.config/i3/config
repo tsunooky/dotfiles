@@ -38,14 +38,11 @@ exec_always --no-startup-id "killall -q battery.sh; ~/.config/scripts/battery.sh
 # Tell GTK 4 apps to use dark mode
 exec --no-startup-id gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 
-# Launch NetworkManager
+# Launch the network icon
 exec --no-startup-id nm-applet
 
 # Set background to last used background
 exec --no-startup-id ~/.fehbg
-
-# unblock wifi
-exec_always --no-startup-id "rfkill unblock wifi"
 
 # ---------- General i3 settings and keybinds ----------
 
@@ -180,6 +177,6 @@ bindsym XF86AudioPrev exec --no-startup-id playerctl previous
 # Toggle microphone mute
 bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle
 
-# Sreen brightness controls
+# Screen brightness controls
 bindsym XF86MonBrightnessUp exec --no-startup-id ~/.config/scripts/brightness.sh up
 bindsym XF86MonBrightnessDown exec --no-startup-id ~/.config/scripts/brightness.sh down

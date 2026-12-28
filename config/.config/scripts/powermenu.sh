@@ -43,7 +43,6 @@ case "$(rofi_cmd)" in
     $suspend)
         confirm || exit 0
         playerctl pause 2>/dev/null
-        pactl set-sink-mute @DEFAULT_SINK@ 1
         systemctl suspend
         ;;
     $logout) confirm && i3-msg exit ;;

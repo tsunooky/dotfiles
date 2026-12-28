@@ -4,57 +4,17 @@ TERMINAL=${TERMINAL:-alacritty}
 CONFIG_LIST="$HOME/.config/scripts/config.list"
 DELIM="::"
 
-show_menu() {
-    options=$(awk -F "$DELIM" '{print $1}' "$CONFIG_LIST" | sort)
+options=$(awk -F "$DELIM" '{print $1}' "$CONFIG_LIST" | sort)
+choice=$(echo -e "$options" | rofi -dmenu -i -p " " -dpi 1 -theme "$HOME/.config/rofi/edit_config.rasi")
 
-    if [[ -z "$options" ]]; then
-        rofi -e "No config found. Add one with '$0 -a <Name> <Path>'"
-        exit 1
+if [[ -n "$choice" ]]; then
+    file_to_edit=$(grep "^${choice}${DELIM}" "$CONFIG_LIST" | awk -F "$DELIM" '{print $2}')
+    file_to_edit=$(echo "$file_to_edit" | sed "s|^~|$HOME|; s|\$HOME|$HOME|g")
+
+    if [[ -n "$file_to_edit" ]]; then
+        $TERMINAL -e vim "$file_to_edit"
+        ~/.config/scripts/matugen-reload.sh
+    else
+        rofi -e "Error: Path not found for '$choice'."
     fi
-
-    choice=$(echo -e "$options" | rofi -dmenu -i -p " " -dpi 1 -theme "$HOME/.config/rofi/edit_config.rasi")
-
-    if [[ -n "$choice" ]]; then
-        file_to_edit=$(grep "^${choice}${DELIM}" "$CONFIG_LIST" | awk -F "$DELIM" '{print $2}')
-        file_to_edit=$(echo "$file_to_edit" | sed "s|^~|$HOME|; s|\$HOME|$HOME|g")
-
-        if [[ -n "$file_to_edit" ]]; then
-            $TERMINAL -e vim "$file_to_edit"
-            ~/.config/scripts/matugen-reload.sh
-        else
-            rofi -e "Error: Path not found for '$choice'."
-        fi
-    fi
-}
-
-add_config() {
-    local name="$1"
-    local path="$2"
-
-    if [[ -z "$name" ]] || [[ -z "$path" ]]; then
-        echo "Usage: $0 -a <MenuName> <Path>"
-        echo "Example: $0 -a \"Bashrc\" \"~/.bashrc\""
-        exit 1
-    fi
-
-    if grep -q "^${name}${DELIM}" "$CONFIG_LIST"; then
-        rofi -e "Error: The name '$name' already exists."
-        exit 1
-    fi
-
-    echo "${name}${DELIM}${path}" >> "$CONFIG_LIST"
-    rofi -e "Config '$name' added!"
-}
-
-case "$1" in
-    -a)
-        add_config "$2" "$3"
-        ;;
-    --help|-h)
-        echo "Usage: $0"
-        echo "       $0 -a <Name> <Path>"
-        ;;
-    *)
-        show_menu
-        ;;
-esac
+fi

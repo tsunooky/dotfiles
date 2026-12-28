@@ -10,11 +10,6 @@ syntax on
 set autowrite
 set autoread
 
-let git_settings = system("git config --get vim.settings")
-if strlen(git_settings)
-    exe "set" git_settings
-endif
-
 " --- User Interface ---
 set mouse=a
 set number
@@ -106,7 +101,6 @@ let g:syntastic_always_populate_loc_list = 1
 let g:syntastic_auto_loc_list = 1
 let g:syntastic_check_on_open = 1
 let g:syntastic_check_on_wq = 0
-let g:syntastic_c_config_file='~/afs/.confs/vim/.syntastic_c_config_file'
 
 let g:indentLine_char = '│'
 let g:indentLine_color_term = 239

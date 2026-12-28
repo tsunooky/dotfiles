@@ -14,12 +14,10 @@ neovim
 tree-sitter-cli
 npm
 ntfs-3g
-wget
 ripgrep
 unzip
 unrar
 7zip
-bash-completion
 clang
 gdb
 universal-ctags
@@ -84,7 +82,6 @@ alacritty
 firefox
 discord
 python
-imagemagick
 xsel
 fastfetch
 btop

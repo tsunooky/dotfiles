@@ -4,9 +4,6 @@ Faire un guide d'installation Arch
 
 How to start on Arch?
 
-changer la resolution :
-xrandr --output eDP-1 --mode 3072x1920 --rate 120
-
 Install a package:
 sudo pacman -S <package>
 
@@ -16,8 +13,6 @@ sudo pacman -Syu
 Proberly remove a package on Arch:
 sudo pacman -Rcns <package>
 
-
-Modify alacritty matugen colors
 
 Keybinds helper (maybe rofi) : i3, vim, bashrc commands etc...
 
