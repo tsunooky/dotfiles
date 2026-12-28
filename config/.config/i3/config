@@ -23,7 +23,7 @@ exec_always --no-startup-id ~/.config/scripts/hotplug.sh
 exec_always --no-startup-id autotiling
 
 # Launch picom for transparency
-exec_always --no-startup-id picom --config ~/.config/picom/picom.conf --xrender-sync-fence
+exec_always --no-startup-id picom --config ~/.config/picom/picom.conf --no-frame-pacing
 
 # Launch polybar
 exec_always --no-startup-id ~/.config/scripts/launch_polybar.sh

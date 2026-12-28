@@ -181,6 +181,12 @@ update_grub_config "GRUB_TIMEOUT" "8"
 # the firmware boot menu already lists them, so keep the GRUB menu short.
 update_grub_config "GRUB_DISABLE_BOOTNEXT" "true"
 
+# Intel PSR2 screens block Xorg while the mouse moves: limit them to PSR1.
+if sudo sh -c 'grep -qs "PSR mode: PSR2" /sys/kernel/debug/dri/*/i915_edp_psr_status' &&
+    ! grep -q "enable_psr" /etc/default/grub; then
+    echo 'GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT i915.enable_psr=1"' | sudo tee -a /etc/default/grub
+fi
+
 # Theme Installation (cosmetic: never abort the install over it)
 THEME="grub-theme-vimix-very-dark-blue"
 if [ ! -f "/usr/share/grub/themes/$THEME/theme.txt" ] && command -v yay &>/dev/null; then
