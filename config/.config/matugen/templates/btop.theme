@@ -48,12 +48,12 @@ theme[div_line]="{{colors.outline_variant.default.hex}}"
 # Temperature graph colors
 theme[temp_start]="{{colors.secondary.default.hex}}"
 theme[temp_mid]="{{colors.primary.default.hex}}"
-theme[temp_end]="{{colors.error.default.hex}}"
+theme[temp_end]="{{colors.red.default.hex}}"
 
 # CPU graph colors
 theme[cpu_start]="{{colors.secondary.default.hex}}"
 theme[cpu_mid]="{{colors.primary.default.hex}}"
-theme[cpu_end]="{{colors.error.default.hex}}"
+theme[cpu_end]="{{colors.red.default.hex}}"
 
 # Mem/Disk free meter
 theme[free_start]="{{colors.secondary.default.hex}}"
@@ -71,9 +71,9 @@ theme[available_mid]=""
 theme[available_end]="{{colors.primary_container.default.hex}}"
 
 # Mem/Disk used meter
-theme[used_start]="{{colors.error.default.hex}}"
+theme[used_start]="{{colors.red.default.hex}}"
 theme[used_mid]=""
-theme[used_end]="{{colors.error_container.default.hex}}"
+theme[used_end]="{{colors.red_container.default.hex}}"
 
 # Download graph colors
 theme[download_start]="{{colors.secondary.default.hex}}"

@@ -30,8 +30,10 @@ xrandr | awk '
         }
     }' | while read -r out mode rate place; do
     if [ "$mode" = off ]; then
-        xrandr --output "$out" --off
+        ~/.config/scripts/xrandr.sh --output "$out" --off
     else
-        xrandr --output "$out" --mode "$mode" --rate "$rate" $place || xrandr --output "$out" --auto $place
+        ~/.config/scripts/xrandr.sh --output "$out" --mode "$mode" --rate "$rate" $place ||
+            ~/.config/scripts/xrandr.sh --output "$out" --auto $place ||
+            ~/.config/scripts/xrandr.sh --output "$out" --auto
     fi
 done

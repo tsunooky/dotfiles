@@ -1,5 +1,5 @@
 format = """
-[╭  ](fg:green)\
+[╭  ](fg:blue)\
 $directory\
 $git_branch\
 $git_commit\
@@ -12,19 +12,19 @@ $battery \
 
 [character]
 format = """
-[╰─$symbol](fg:green) """
-success_symbol = '[](fg:bold green)'
+[╰─$symbol](fg:blue) """
+success_symbol = '[](fg:bold blue)'
 error_symbol = '[](fg:bold red)'
 
 [directory]
-format = '[$path](fg:green)'
+format = '[$path](fg:blue)'
 truncation_length = 3
 truncation_symbol = "…/"
 
 [git_branch]
 disabled = false
 symbol = ""
-format = '( | [$symbol](fg:green) $branch)'
+format = '( | [$symbol](fg:blue) $branch)'
 [git_commit]
 disabled = false
 format = '( | [\($hash$tag\)](fg:white))'

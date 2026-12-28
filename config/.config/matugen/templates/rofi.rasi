@@ -4,7 +4,7 @@
     foreground:     {{colors.on_background.default.hex}};
     selected:       {{colors.primary.default.hex}};
     active:         {{colors.primary.default.hex}};
-    urgent:         {{colors.error.default.hex}};
+    urgent:         {{colors.red.default.hex}};
     on-primary:      {{colors.on_primary.default.hex}};
 }
 

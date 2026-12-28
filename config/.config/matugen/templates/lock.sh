@@ -5,7 +5,7 @@ pgrep -x i3lock > /dev/null && exit
 blank="00000000"
 circle_bg={{colors.on_primary.default.hex}}
 circle={{colors.primary.default.hex}}
-error={{colors.error.default.hex}}
+error={{colors.red.default.hex}}
 
 # Shows an empty workspace on every screen
 shown=$(i3-msg -t get_workspaces | sed 's/{"id"/\n&/g' \

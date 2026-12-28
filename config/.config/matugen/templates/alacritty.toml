@@ -33,7 +33,7 @@ background = '{{colors.primary.default.hex}}'
  
 [colors.normal]
 black = '{{colors.surface_container_highest.default.hex}}'
-red = '{{colors.error.default.hex}}' 
+red = '{{colors.red.default.hex | lighten: -10.0}}' 
 green = '{{colors.green.default.hex}}' 
 yellow = '{{colors.yellow.default.hex}}' 
 blue = '{{colors.primary.default.hex}}' 

@@ -61,9 +61,9 @@
     default_icon = dialog-information
 
 [urgency_critical]
-    background = "{{colors.error.default.hex}}"
+    background = "{{colors.red.default.hex}}"
     foreground = "{{colors.surface.default.hex}}"
-    frame_color = "{{colors.error.default.hex}}"
+    frame_color = "{{colors.red.default.hex}}"
     format = "<span foreground='{{ colors.surface.default.hex }}'><b>%s %p</b></span>\n%b"
     timeout = 0
     override_pause_level = 60

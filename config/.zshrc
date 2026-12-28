@@ -289,4 +289,5 @@ fi
 # Syntax highlighting
 if [ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
     source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+    ZSH_HIGHLIGHT_STYLES+=(arg0 fg=blue precommand fg=blue,underline) # Wallpaper color
 fi

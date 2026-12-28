@@ -2,6 +2,7 @@
 [config.custom_colors]
 green = "#a6e3a1"
 yellow = "#f9e2af"
+red = "#ff5449"
 
 # i3
 [templates.i3]

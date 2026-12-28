@@ -3,13 +3,13 @@
     "logo": {
         "type": "builtin",
         "color": {
-            "1": "green",
-            "2": "green"
+            "1": "blue",
+            "2": "blue"
         }
     },
     "display": {
         "separator": "   ",
-        "color": "green"
+        "color": "blue"
     },
     "modules": [
         {
