@@ -4,6 +4,10 @@
 supply=${1:-/sys/class/power_supply}
 ls "$supply"/BAT* > /dev/null 2>&1 || exit
 
+# Wakes up on every power event, else once a minute
+exec 3< <(exec udevadm monitor --udev --subsystem-match=power_supply)
+trap 'kill $!' EXIT
+
 last=100
 while true; do
     level=$(sort -n "$supply"/BAT*/capacity | tail -n 1)
@@ -19,5 +23,5 @@ while true; do
         dunstify -C 5000
         last=100
     fi
-    sleep 60
+    read -rt 60 -u 3 || [ $? -gt 128 ] || sleep 60
 done
