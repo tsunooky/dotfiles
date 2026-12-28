@@ -118,6 +118,8 @@ let g:airline_left_sep = ''
 let g:airline_left_alt_sep = ''
 let g:airline_right_sep = ''
 let g:airline_right_alt_sep = ''
+" No word count in big files, it reads the whole file on every key
+autocmd BufReadPre * if getfsize(expand('<afile>')) > 5000000 | let g:airline#extensions#wordcount#filetypes = [] | endif
 
 autocmd BufEnter * if tabpagenr('$') == 1 && winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
 
