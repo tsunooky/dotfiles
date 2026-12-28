@@ -45,10 +45,6 @@ log_main_title() {
     log "${BOLD}${BLUE}${SEP_MAIN}${NC}"
 }
 
-log_group_title() {
-    log "${BOLD}${BLUE}──── $1 ────${NC}"
-}
-
 cleanup_on_error() {
     local exit_code=$?
     local line_number=$1
@@ -160,61 +156,17 @@ configure_hardware() {
 }
 
 # ============================================================================
-# PACKAGE MANAGEMENT
-# ============================================================================
-
-install_package() {
-    local pkg="$1"
-    local manager="${2:-pacman}"
-
-    if pacman -Qi "$pkg" &>/dev/null; then
-        log "${CYAN}• ${pkg} (already installed)${NC}"
-        return 0
-    fi
-
-    if [ "$manager" = "pacman" ]; then
-        sudo pacman -S --noconfirm --needed "${pkg}" >> "${LOGFILE}" 2>&1
-    else
-        yay -S --noconfirm --answerdiff None --answerclean None "${pkg}" >> "${LOGFILE}" 2>&1
-    fi
-
-    echo "${pkg}" >> "${TEMP_PKGS}"
-    log "${GREEN}✓ Installed: ${pkg}${NC}"
-}
-
-# Installs a whole group in a single pacman transaction: every transaction
-# re-runs the pacman hooks (fc-cache, icon caches, mkinitcpio...), so one
-# per group instead of one per package saves minutes on a fresh install.
-install_group() {
-    log_group_title "$1"
-    shift
-    local pkg missing=()
-    for pkg in "$@"; do
-        [[ -z "${pkg}" || "${pkg}" =~ ^# ]] && continue
-        if pacman -Qi "${pkg}" &>/dev/null; then
-            log "${CYAN}• ${pkg} (already installed)${NC}"
-        else
-            missing+=("${pkg}")
-        fi
-    done
-
-    if [ "${#missing[@]}" -gt 0 ]; then
-        log "${CYAN}• Installing ${#missing[@]} package(s): ${missing[*]}${NC}"
-        sudo pacman -S --noconfirm --needed "${missing[@]}" >> "${LOGFILE}" 2>&1
-        printf '%s\n' "${missing[@]}" >> "${TEMP_PKGS}"
-        for pkg in "${missing[@]}"; do
-            log "${GREEN}✓ Installed: ${pkg}${NC}"
-        done
-    fi
-    echo ""
-}
-
-# ============================================================================
 # MAIN STEPS
 # ============================================================================
 
 initial_setup() {
     log_main_title "System Update & Essential Setup"
+    log "${CYAN}• Configuring Pacman (Candy, Parallel Downloads & multilib)...${NC}"
+    sudo sed -i '/ILoveCandy/d' /etc/pacman.conf
+    sudo sed -i '/^\[options\]/a ILoveCandy' /etc/pacman.conf
+    sudo sed -i 's/^#ParallelDownloads/ParallelDownloads/' /etc/pacman.conf
+    sudo sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' /etc/pacman.conf
+
     log "${CYAN}• Updating system...${NC}"
     if sudo pacman -Syu --noconfirm 2>&1 | tee -a "${LOGFILE}"; then
         log "${GREEN}✓ System updated successfully${NC}"
@@ -230,51 +182,34 @@ initial_setup() {
         log "${YELLOW}⚠ Failed to enable rfkill-unblock@all (service may not exist)${NC}"
     fi
 
-    log "${CYAN}• Installing essential tools (archlinux-keyring, sed)...${NC}"
-    install_package "archlinux-keyring"
-    install_package "sed"
-
-    log "${CYAN}• Configuring Pacman (Candy & Parallel Downloads)...${NC}"
-    sudo sed -i '/ILoveCandy/d' /etc/pacman.conf
-    sudo sed -i '/^\[options\]/a ILoveCandy' /etc/pacman.conf
-    sudo sed -i 's/^#ParallelDownloads/ParallelDownloads/' /etc/pacman.conf
-
     # makepkg defaults to a single job: AUR builds (i3lock-color...) use every core
-    log "${CYAN}• Configuring makepkg (parallel builds)...${NC}"
+    log "${CYAN}• Configuring makepkg (parallel builds, no debug packages)...${NC}"
     sudo mkdir -p /etc/makepkg.conf.d
-    echo 'MAKEFLAGS="-j$(nproc)"' | sudo tee /etc/makepkg.conf.d/parallel.conf > /dev/null
+    printf '%s\n' 'MAKEFLAGS="-j$(nproc)"' 'OPTIONS+=(!debug)' | sudo tee /etc/makepkg.conf.d/parallel.conf > /dev/null
 }
 
-install_packages_from_file() {
-    log_main_title "Installing Core Packages"
-    local pkgs_file="${SCRIPT_DIR}/install/pkgs.txt"
-    [ ! -f "${pkgs_file}" ] && return 1
-
-    # A "# Group Name" line starts a group; groups are installed in file order.
-    local current_group="" grp
-    local -A groups
-    local -a order=()
-
-    while IFS= read -r line || [ -n "$line" ]; do
-        [[ -z "${line}" ]] && continue
-        if [[ "${line}" =~ ^#[[:space:]](.+)$ ]]; then
-            current_group="${BASH_REMATCH[1]}"
-            groups["${current_group}"]=""
-            order+=("${current_group}")
-            continue
-        fi
-        [[ "${line}" =~ ^# ]] && continue
-        [ -n "${current_group}" ] && groups["${current_group}"]+="${line} "
-    done < "${pkgs_file}"
+# One transaction for everything: pacman runs its hooks only once
+install_packages() {
+    log_main_title "Installing Packages"
+    local pkgs missing
+    mapfile -t pkgs < <(grep -Ev '^(#|$)' "${SCRIPT_DIR}/install/pkgs.txt")
+    [ "${INSTALL_LAPTOP}" = "yes" ] && pkgs+=(tlp tlp-rdw)
+    pkgs+=($(bash "${SCRIPT_DIR}/install/gpu.sh" --list))
 
     # matugen moved from the AUR to the official repos: both packages conflict
     if pacman -Qq matugen-bin &>/dev/null; then
         sudo pacman -Rdd --noconfirm matugen-bin >> "${LOGFILE}" 2>&1
     fi
 
-    for grp in "${order[@]}"; do
-        [ -n "${groups[$grp]:-}" ] && install_group "$grp" ${groups[$grp]}
-    done
+    mapfile -t missing < <(pacman -T "${pkgs[@]}" || true)
+    if [ "${#missing[@]}" -eq 0 ]; then
+        log "${CYAN}• ${#pkgs[@]} packages already installed${NC}"
+        return 0
+    fi
+    log "${CYAN}• Installing ${#missing[@]} package(s): ${missing[*]}${NC}"
+    sudo pacman -S --noconfirm --needed "${missing[@]}" 2>&1 | tee -a "${LOGFILE}"
+    printf '%s\n' "${missing[@]}" >> "${TEMP_PKGS}"
+    log "${GREEN}✓ Packages installed${NC}"
 }
 
 # run_install_script <script> <label> [long]
@@ -312,15 +247,20 @@ run_scripts() {
     try_install_script "i3lock-color-install.sh" "Checking/Installing i3lock-color" long
     try_install_script "ly.sh" "Configuring ly"
     try_install_script "wifi.sh" "Configuring Wi-Fi (iwd)"
-    run_install_script "grub.sh" "Configuring grub"
-    run_install_script "gpu.sh" "Configuring GPU drivers" long
     try_install_script "firefox.sh" "Configuring firefox"
     try_install_script "zsh-install.sh" "Configuring zsh"
     try_install_script "wallpapers.sh" "Downloading wallpapers"
 
     if [[ "${INSTALL_LAPTOP}" == "yes" ]]; then
-        try_install_script "laptop.sh" "Applying laptop optimizations (TLP, acpid, touchpad)"
+        try_install_script "laptop.sh" "Applying laptop optimizations (TLP, touchpad)"
     fi
+}
+
+# After the configuration files: a failure here must not leave them uninstalled
+run_boot_scripts() {
+    log_main_title "Bootloader & Graphics"
+    try_install_script "grub.sh" "Configuring grub"
+    try_install_script "gpu.sh" "Configuring GPU drivers" long
 }
 
 # Copies config/ to ~, except the files edited since the last installation: they
@@ -417,10 +357,6 @@ finalize() {
         && sudo systemctl enable --now paccache.timer 2>/dev/null || FAILED_STEPS+=("Pacman cache cleanup")
     log "${GREEN}✓ Services enabled (Network, Bluetooth, Audio)${NC}"
 
-    log "${CYAN}• Updating font cache...${NC}"
-    fc-cache -f >/dev/null 2>&1 || true
-    log "${GREEN}✓ Font cache updated${NC}"
-
     if [ "$is_update" = "false" ]; then
         log "${CYAN}• Creating first-run wallpaper setup...${NC}"
         cat > ~/.config/i3/autostart_once.sh << 'EOF'
@@ -461,10 +397,11 @@ main() {
     > "${TEMP_PKGS}"
 
     initial_setup
-    install_packages_from_file
     configure_hardware
+    install_packages
     run_scripts
     finalize
+    run_boot_scripts
 
     rm -f "${TEMP_PKGS}"
 

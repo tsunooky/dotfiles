@@ -29,7 +29,7 @@ cd "$TEMP_DIR/yay-bin"
 # always re-prompts for the password. yay-bin has no build dependencies, so
 # build only, then install the package ourselves (pacman -U pulls pacman/git).
 makepkg --noconfirm --nodeps
-sudo pacman -U --noconfirm --needed ./yay-bin-*.pkg.tar.zst
+sudo pacman -U --noconfirm --needed ./yay-bin-[0-9]*.pkg.tar.zst
 
 # Configure yay
 yay -Y --devel --save

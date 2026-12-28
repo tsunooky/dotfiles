@@ -1,27 +1,8 @@
 " --- Initialization & Plugins ---
+" Plugin list: install/vim-install.sh (installed in ~/.vim/pack/plugins/start)
 set nocompatible
-filetype off
-set rtp+=~/.vim/bundle/Vundle.vim
-call vundle#begin()
-
-Plugin 'VundleVim/Vundle.vim'
-Plugin 'tpope/vim-sensible'
-Plugin 'vim-airline/vim-airline'
-Plugin 'preservim/nerdtree'
-Plugin 'scrooloose/syntastic'
-
-" Re-enabled completor.vim since we removed Coc
-Plugin 'maralla/completor.vim'
-
-Plugin 'yggdroot/indentline'
-Plugin 'matze/vim-move'
-Plugin 'rhysd/vim-clang-format'
-
-" Added Gutentags for automatic tag generation (Go to definition)
-Plugin 'ludovicchabant/vim-gutentags'
-
-call vundle#end()
 filetype plugin indent on
+silent! packadd! vim-sensible
 runtime! plugin/sensible.vim
 
 " --- General Settings ---

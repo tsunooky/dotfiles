@@ -176,7 +176,7 @@ update_grub_config() {
 
 update_grub_config "GRUB_DISABLE_OS_PROBER" "false"
 update_grub_config "GRUB_DISABLE_SUBMENU" "y"
-update_grub_config "GRUB_TIMEOUT" "8"
+update_grub_config "GRUB_TIMEOUT" "3"
 # GRUB >= 2.16 adds an "EFI BootNext" entry for every firmware boot entry;
 # the firmware boot menu already lists them, so keep the GRUB menu short.
 update_grub_config "GRUB_DISABLE_BOOTNEXT" "true"

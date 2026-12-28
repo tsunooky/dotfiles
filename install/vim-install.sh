@@ -1,19 +1,30 @@
 #!/bin/bash
 set -euo pipefail
 
-if ! command -v vim &> /dev/null; then
-    sudo pacman -S --noconfirm --needed vim
-fi
+PLUGINS=(
+    tpope/vim-sensible
+    vim-airline/vim-airline
+    preservim/nerdtree
+    scrooloose/syntastic
+    maralla/completor.vim
+    yggdroot/indentline
+    matze/vim-move
+    rhysd/vim-clang-format
+    ludovicchabant/vim-gutentags
+)
+DIR="$HOME/.vim/pack/plugins/start"   # loaded by Vim itself, no plugin manager
+export GIT_TERMINAL_PROMPT=0          # a removed repository must fail, not ask for a login
 
-BUNDLE_DIR="$HOME/.vim/bundle/Vundle.vim"
+mkdir -p "$DIR"
+pids=()
+for repo in "${PLUGINS[@]}"; do
+    [ -d "$DIR/${repo#*/}" ] && continue
+    echo "Cloning $repo..."
+    git clone -q --depth 1 "https://github.com/$repo" "$DIR/${repo#*/}" &
+    pids+=($!)
+done
 
-if [ ! -d "$BUNDLE_DIR" ]; then
-    echo "Cloning Vundle..."
-    mkdir -p "$HOME/.vim/bundle"
-    git clone https://github.com/VundleVim/Vundle.vim.git "$BUNDLE_DIR"
-else
-    echo "Vundle already installed."
-fi
-
-echo "Installing Vim plugins..."
-vim +PluginInstall +qall > /dev/null 2>&1
+failed=0
+for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+for doc in "$DIR"/*/doc; do vim -u NONE -es +"helptags $doc" +q || true; done
+exit "$failed"

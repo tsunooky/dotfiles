@@ -12,7 +12,7 @@ This setup includes terminal autocompletion, a modern polybar, custom Vim bindin
 Run the following command in your terminal to install everything automatically:
 
 ```bash
-curl -L conf.dserv.fr | sh -s
+curl -fsSL https://raw.githubusercontent.com/tsunooky/dotfiles/main/install.sh | sh
 ```
 
 ---

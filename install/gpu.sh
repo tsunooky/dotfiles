@@ -17,7 +17,10 @@
 #                      Fermi and older                   -> nouveau (not packaged)
 #
 # AMD and Intel need nothing else: the kernel ships amdgpu/i915 and Xorg uses
-# the modesetting driver. Multilib is enabled for every vendor (Steam, Wine).
+# the modesetting driver. lib32 packages are for Steam and Wine (setup.sh enables
+# multilib).
+#
+# --list prints the AMD/Intel packages, for the main transaction of setup.sh.
 # ==============================================================================
 
 set -euo pipefail
@@ -26,6 +29,25 @@ YAY_OPTS=(--needed --noconfirm --answerdiff None --answerclean None)
 
 # --- 1. Detection ---
 GPUS=$(lspci -d ::03xx || true)
+
+# No "| grep -q": with pipefail, grep closing the pipe early would make lspci
+# exit with SIGPIPE and the test fail.
+has_vendor() { [ -n "$(lspci -d "$1::03xx" 2>/dev/null)" ]; }
+
+# --- 2. AMD / Intel (repo packages, no compilation) ---
+MESA_PKGS=()
+if has_vendor 1002; then
+    MESA_PKGS+=(mesa vulkan-radeon lib32-mesa lib32-vulkan-radeon)
+fi
+if has_vendor 8086; then
+    # intel-media-driver: Broadwell+ ; libva-intel-driver: older generations
+    MESA_PKGS+=(mesa vulkan-intel intel-media-driver libva-intel-driver lib32-mesa lib32-vulkan-intel)
+fi
+if [ "${1:-}" = "--list" ]; then
+    echo "${MESA_PKGS[*]}"
+    exit 0
+fi
+
 if [ -z "$GPUS" ]; then
     echo "No display controller found. Skipping GPU setup."
     exit 0
@@ -33,28 +55,6 @@ fi
 echo "Display controllers:"
 echo "$GPUS" | sed 's/^/  /'
 
-# No "| grep -q": with pipefail, grep closing the pipe early would make lspci
-# exit with SIGPIPE and the test fail.
-has_vendor() { [ -n "$(lspci -d "$1::03xx" 2>/dev/null)" ]; }
-
-# --- 2. Multilib (lib32 packages for 32-bit apps: Steam, Wine...) ---
-if ! grep -q "^\[multilib\]" /etc/pacman.conf; then
-    echo "Enabling multilib repository..."
-    sudo sed -i '/^#\[multilib\]/,/^#Include = \/etc\/pacman.d\/mirrorlist/ s/^#//' /etc/pacman.conf
-    sudo pacman -Syu --noconfirm
-fi
-
-# --- 3. AMD / Intel (repo packages, no compilation) ---
-MESA_PKGS=()
-if has_vendor 1002; then
-    echo "AMD GPU detected."
-    MESA_PKGS+=(mesa vulkan-radeon lib32-mesa lib32-vulkan-radeon)
-fi
-if has_vendor 8086; then
-    echo "Intel GPU detected."
-    # intel-media-driver: Broadwell+ ; libva-intel-driver: older generations
-    MESA_PKGS+=(mesa vulkan-intel intel-media-driver libva-intel-driver lib32-mesa lib32-vulkan-intel)
-fi
 if [ "${#MESA_PKGS[@]}" -gt 0 ]; then
     mapfile -t MESA_PKGS < <(printf '%s\n' "${MESA_PKGS[@]}" | sort -u)
     echo "Installing ${MESA_PKGS[*]}..."
@@ -63,7 +63,7 @@ if [ "${#MESA_PKGS[@]}" -gt 0 ]; then
     sudo pacman -D --asexplicit mesa > /dev/null
 fi
 
-# --- 4. NVIDIA ---
+# --- 3. NVIDIA ---
 setup_nvidia() {
     local gpu_info codename branch
     gpu_info=$(lspci -d 10de::03xx)
