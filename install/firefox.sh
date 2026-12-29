@@ -9,14 +9,19 @@ sudo pywalfox install || FAILED=true
 echo "Configuring Firefox policies..."
 sudo mkdir -p /etc/firefox/policies
 # Added to the existing policies, if any
-sudo python - <<'EOF'
-import json, os
+sudo python - "$(dirname "$0")/firefox-policies.json" <<'EOF'
+import json, os, sys
 path = "/etc/firefox/policies/policies.json"
+
+def merge(old, new):
+    for key, value in new.items():
+        if isinstance(value, dict) and isinstance(old.get(key), dict):
+            merge(old[key], value)
+        else:
+            old[key] = value
+
 data = json.load(open(path)) if os.path.exists(path) else {}
-data.setdefault("policies", {}).setdefault("ExtensionSettings", {})["pywalfox@frewacom.org"] = {
-    "installation_mode": "normal_installed",
-    "install_url": "https://addons.mozilla.org/firefox/downloads/latest/pywalfox@frewacom.org/latest.xpi",
-}
+merge(data.setdefault("policies", {}), json.load(open(sys.argv[1])))
 json.dump(data, open(path, "w"), indent=2)
 EOF
 
