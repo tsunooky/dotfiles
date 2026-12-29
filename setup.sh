@@ -220,6 +220,7 @@ run_scripts() {
     try_install_script "i3lock-color-install.sh" "Checking/Installing i3lock-color" long
     try_install_script "ly.sh" "Configuring ly"
     try_install_script "wifi.sh" "Configuring Wi-Fi (iwd)"
+    try_install_script "mouse.sh" "Configuring the mouse"
     try_install_script "firefox.sh" "Configuring firefox"
     try_install_script "zsh-install.sh" "Configuring zsh"
     try_install_script "wallpapers.sh" "Downloading wallpapers"
